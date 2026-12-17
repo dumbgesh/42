@@ -1,1 +1,7 @@
-this is the placeholder repo with the name QuantFusion2.0 until i come up with the problem statement
+# 42
+
+A collection of notes, concepts, and things I'm learning along the way.
+
+Built to document what I learn, understand things better, and share knowledge.
+
+More to come.
