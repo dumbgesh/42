@@ -7,25 +7,7 @@
 
 import { extractWikiLinks } from "./markdown.js";
 
-const SWATCH_COLORS_LIGHT = {
-  cream: "#fffdf7",
-  butter: "#fff3b8",
-  sage: "#dfefd8",
-  blush: "#fadfe1",
-  sky: "#dcecf7",
-  lavender: "#ebe2f8",
-  peach: "#fde3cc",
-};
-
-const SWATCH_COLORS_LAMP = {
-  cream: "#2b2621",
-  butter: "#4a4024",
-  sage: "#293d2b",
-  blush: "#462c31",
-  sky: "#243744",
-  lavender: "#372e48",
-  peach: "#473324",
-};
+const SWATCH_NAMES = ["cream", "butter", "sage", "blush", "sky", "lavender", "peach"];
 
 export function createConstellation(canvas, tooltip, { onOpenNote, onFilterTag }) {
   const ctx = canvas.getContext("2d");
@@ -55,15 +37,22 @@ export function createConstellation(canvas, tooltip, { onOpenNote, onFilterTag }
   }
 
   function getThemeColors() {
-    const isLamp = document.documentElement.dataset.theme === "lamp";
+    const css = getComputedStyle(document.documentElement);
+    const read = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    const swatches = {};
+    for (const name of SWATCH_NAMES) {
+      swatches[name] = read(`--sw-${name}`, "#fffcf5");
+    }
     return {
-      isLamp,
-      ink: isLamp ? "#f3ebdc" : "#1f1d1a",
-      inkSoft: isLamp ? "#cfc4b0" : "#544f46",
-      accent: isLamp ? "#f08a5d" : "#d95d39",
-      surface: isLamp ? "#28241f" : "#fffdf7",
-      tagFill: isLamp ? "#432b20" : "#fde4cf",
-      swatches: isLamp ? SWATCH_COLORS_LAMP : SWATCH_COLORS_LIGHT,
+      isLamp: document.documentElement.dataset.theme === "lamp",
+      ink: read("--ink", "#1e1c18"),
+      inkSoft: read("--ink-soft", "#565047"),
+      accent: read("--accent", "#d45534"),
+      accentInk: read("--accent-ink", "#fffcf5"),
+      surface: read("--surface", "#fffcf5"),
+      shadowInk: read("--shadow-ink", "#1e1c18"),
+      tagFill: read("--accent-soft", "#f7e1cc"),
+      swatches,
     };
   }
 
@@ -267,7 +256,7 @@ export function createConstellation(canvas, tooltip, { onOpenNote, onFilterTag }
         // Hard offset shadow (zine style)
         ctx.beginPath();
         ctx.arc(n.x + 3, n.y + 3, n.radius, 0, Math.PI * 2);
-        ctx.fillStyle = theme.isLamp ? "#0f0d0a" : "#1f1d1a";
+        ctx.fillStyle = theme.shadowInk;
         ctx.fill();
 
         // Main circle
@@ -288,7 +277,7 @@ export function createConstellation(canvas, tooltip, { onOpenNote, onFilterTag }
         ctx.fillText(short, n.x, n.y);
 
         // Full title pill underneath
-        ctx.font = '600 12px "Fraunces", Georgia, serif';
+        ctx.font = '700 12px "DM Sans", system-ui, sans-serif';
         const title = n.label.length > 28 ? n.label.slice(0, 27) + "…" : n.label;
         const tw = ctx.measureText(title).width;
         const py = n.y + n.radius + 14;
@@ -312,7 +301,7 @@ export function createConstellation(canvas, tooltip, { onOpenNote, onFilterTag }
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.fillStyle = hovered === n ? "#fffdf7" : theme.ink;
+        ctx.fillStyle = hovered === n ? theme.accentInk : theme.ink;
         ctx.font = '700 10px "Space Mono", monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
