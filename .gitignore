@@ -1,1 +1,7 @@
-nothing for now
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
