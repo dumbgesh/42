@@ -1,0 +1,18 @@
+{
+  "title": "42",
+  "subtitle": "don't panic — just take notes",
+  "notes": [
+    {
+      "id": "jepa",
+      "file": "notes/jepa.md",
+      "title": "JEPA – learning how the world works",
+      "tags": ["ai", "world-models", "embeddings", "deep-learning"],
+      "stamp": "mind-blown",
+      "color": "butter",
+      "pinned": true,
+      "date": "2027-01-01",
+      "source": "https://youtu.be/adL6_uu-MMY",
+      "sourceLabel": "YouTube – The AI That Can Learn Anything."
+    }
+  ]
+}
