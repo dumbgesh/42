@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23fff2b8' stroke='%231f1d1a' stroke-width='4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-size='28' font-weight='700' fill='%231f1d1a'%3E42%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -17,13 +17,11 @@
   <!-- Top Zine Masthead -->
   <header class="masthead">
     <div class="masthead-left">
-      <button type="button" class="stamp-42" id="brandBadge" title="Click for a piece of wisdom (or a towel)">
+      <button type="button" class="stamp-42" id="brandBadge" title="Click for a fact about 42">
         <span class="stamp-42-num">42</span>
-        <span class="stamp-42-dot" aria-hidden="true">✦</span>
       </button>
       <div class="masthead-titles">
-        <p class="masthead-kicker">field notes &amp; brain dump</p>
-        <p class="masthead-quip" id="brandQuip">don't panic — just take notes</p>
+        <h1 class="masthead-quip" id="brandQuip">notes &amp; connected thoughts</h1>
       </div>
     </div>
 
@@ -41,26 +39,19 @@
     </div>
 
     <div class="masthead-actions">
-      <button type="button" class="pill-btn streak-btn" id="streakBadge" title="Your curiosity streak (days visited)">
-        <span aria-hidden="true">⚡</span>
-        <span id="streakCount">1</span>
-        <span class="hide-sm">day</span>
-      </button>
-
-      <button type="button" class="icon-btn" id="randomNoteBtn" title="Shuffle to a random note ( r )" aria-label="Open a random note">
+      <button type="button" class="icon-btn" id="randomNoteBtn" title="Open a random note ( r )" aria-label="Open a random note">
         <span aria-hidden="true">🎲</span>
       </button>
 
-      <button type="button" class="icon-btn" id="themeToggleBtn" title="Switch between Paper and Desk Lamp mode" aria-label="Toggle theme">
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Switch theme" aria-label="Toggle theme">
         <span id="themeIcon" aria-hidden="true">🌙</span>
       </button>
 
-      <button type="button" class="icon-btn" id="pocketMenuBtn" popovertarget="pocketMenu" title="Pocket menu (backup, shortcuts, towel)" aria-label="Open pocket menu">
+      <button type="button" class="icon-btn" id="pocketMenuBtn" popovertarget="pocketMenu" title="Menu" aria-label="Open menu">
         <span aria-hidden="true">⋯</span>
       </button>
 
       <div id="pocketMenu" class="pocket-menu" popover>
-        <div class="pocket-menu-title">pocket drawer</div>
         <button type="button" class="pocket-item" id="exportAllJsonBtn">
           <span>📦</span> Backup all notes (.json)
         </button>
@@ -68,9 +59,6 @@
           <span>📥</span> Import backup (.json)
           <input type="file" id="importJsonInput" accept="application/json" hidden />
         </label>
-        <button type="button" class="pocket-item" id="towelEggBtn">
-          <span>🧻</span> Bring a towel
-        </button>
         <button type="button" class="pocket-item" id="shortcutsBtn">
           <span>⌨️</span> Keyboard shortcuts
         </button>
@@ -95,7 +83,7 @@
             aria-label="Start a new note"
           />
           <button type="button" class="btn-stamp" id="composerOpenFullBtn">
-            + new note
+            + note
           </button>
         </div>
 
@@ -181,13 +169,13 @@
       <div class="board-section" id="pinnedSection" hidden>
         <h2 class="section-heading">
           <span class="section-tape" aria-hidden="true"></span>
-          taped to the wall
+          pinned
         </h2>
         <div class="masonry-grid" id="pinnedGrid"></div>
       </div>
 
       <div class="board-section" id="notesSection">
-        <h2 class="section-heading" id="othersHeading" hidden>everything else</h2>
+        <h2 class="section-heading" id="othersHeading" hidden>notes</h2>
         <div class="masonry-grid" id="notesGrid"></div>
       </div>
 
@@ -227,11 +215,7 @@
   </main>
 
   <footer class="footer">
-    <p>
-      <span class="footer-brand">42</span> — handwritten curiosity, zero build step.
-      <button type="button" class="footer-link" id="footerTowelBtn">don't panic</button>.
-    </p>
-    <p class="footer-meta">notes live in <code>notes/*.md</code> • browser edits saved locally &amp; exportable as <code>.md</code></p>
+    <p><span class="footer-brand">42</span> — notes stored in <code>notes/*.md</code></p>
   </footer>
 
   <!-- NOTE READER / EDITOR MODAL -->
