@@ -40,13 +40,12 @@ const STAMPS = [
   { id: "bookmarked", label: "bookmarked" },
 ];
 
-const QUIPS = [
-  "don't panic — just take notes",
-  "the answer to life, the universe, and your browser tabs",
-  "half-baked thoughts, freshly buttered",
-  "curiosity killed the boredom",
-  "field notes from the edge of a rabbit hole",
-  "mostly harmless, slightly quirky",
+const FACTS_42 = [
+  "42 in ASCII is * (the asterisk)",
+  "binary of 42 is 101010",
+  "42 is a pronic number (6 × 7)",
+  "a rainbow always forms at a 42° angle",
+  "42 is the answer to life, the universe, and everything",
 ];
 
 // Fallback copy used only if opened directly via file:// where fetch() is blocked.
@@ -105,7 +104,7 @@ const state = {
   composerColor: "cream",
   activeNoteId: null,
   dialogMode: "read", // read | edit
-  quipIdx: 0,
+  factIdx: -1,
   lastEasterEgg: "",
 };
 
@@ -443,13 +442,9 @@ function renderBoard(notes) {
 function createNoteCard(note, idx) {
   const card = document.createElement("article");
   card.className = "note-card";
+  // Clean straight cards; washi tape and stamps keep the playful tilt
   card.dataset.color = note.color || "cream";
   card.tabIndex = 0;
-
-  // Deterministic subtle zine tilt
-  const tilts = [-0.7, 0.55, -0.35, 0.8, -0.5, 0.3];
-  const tilt = tilts[idx % tilts.length];
-  card.style.setProperty("--tilt", `${tilt}deg`);
 
   if (note.pinned) {
     const tape = document.createElement("span");
@@ -502,7 +497,7 @@ function createNoteCard(note, idx) {
   if (note.tags && note.tags.length) {
     const tagsWrap = document.createElement("div");
     tagsWrap.className = "card-tags";
-    for (const tag of note.tags.slice(0, 5)) {
+    for (const tag of note.tags.slice(0, 3)) {
       const span = document.createElement("span");
       span.className = "card-tag";
       span.textContent = `#${tag}`;
@@ -849,35 +844,26 @@ function applyTheme(theme) {
   constellation.redraw();
 }
 
-function bumpStreak(silent = false) {
-  const today = todayISO();
-  const saved = readJSON(STORAGE_KEYS.streak, { lastDate: null, count: 0 });
-  if (saved.lastDate === today) {
-    el.streakCount.textContent = String(saved.count || 1);
-    return;
-  }
-
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yISO = yesterday.toISOString().slice(0, 10);
-  const nextCount = saved.lastDate === yISO ? (saved.count || 0) + 1 : 1;
-
-  writeJSON(STORAGE_KEYS.streak, { lastDate: today, count: nextCount });
-  el.streakCount.textContent = String(nextCount);
-  if (!silent && nextCount > 1) {
-    toast(`curiosity streak: ${nextCount} days ⚡`);
-  }
+function bumpStreak() {
+  // Streak UI removed for a cleaner functional header.
 }
 
+let toastHideTimer = null;
+let toastRemoveTimer = null;
+
 function toast(message) {
+  clearTimeout(toastHideTimer);
+  clearTimeout(toastRemoveTimer);
+
   const node = document.createElement("div");
   node.className = "toast";
   node.textContent = message;
-  el.toastRegion.appendChild(node);
-  setTimeout(() => {
+  el.toastRegion.replaceChildren(node);
+
+  toastHideTimer = setTimeout(() => {
     node.style.opacity = "0";
-    node.style.transition = "opacity 0.25s ease";
-    setTimeout(() => node.remove(), 260);
+    node.style.transition = "opacity 0.2s ease";
+    toastRemoveTimer = setTimeout(() => node.remove(), 220);
   }, 2400);
 }
 
@@ -915,11 +901,12 @@ function installDialogLightDismissFallback() {
    Event Wiring
    ========================================================= */
 function wireEvents() {
-  // Brand 42 badge cycles quirky quotes
+  // Brand 42 badge cycles through 5 facts about the number 42
   el.brandBadge.addEventListener("click", () => {
-    state.quipIdx = (state.quipIdx + 1) % QUIPS.length;
-    el.brandQuip.textContent = QUIPS[state.quipIdx];
-    toast(state.quipIdx === 1 ? "42 is the answer." : QUIPS[state.quipIdx]);
+    state.factIdx = (state.factIdx + 1) % FACTS_42.length;
+    const fact = FACTS_42[state.factIdx];
+    el.brandQuip.textContent = fact;
+    toast(`${state.factIdx + 1}/5 — ${fact}`);
   });
 
   // Search
@@ -960,11 +947,11 @@ function wireEvents() {
   });
 
   // Pocket menu items
-  el.towelEggBtn.addEventListener("click", () => {
+  el.towelEggBtn?.addEventListener("click", () => {
     el.pocketMenu.hidePopover?.();
     triggerTowelEasterEgg();
   });
-  el.footerTowelBtn.addEventListener("click", triggerTowelEasterEgg);
+  el.footerTowelBtn?.addEventListener("click", triggerTowelEasterEgg);
 
   el.shortcutsBtn.addEventListener("click", () => {
     el.pocketMenu.hidePopover?.();
