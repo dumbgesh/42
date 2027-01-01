@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>42 — Field Notes &amp; Brain Dump</title>
+  <meta name="description" content="A cozy, quirky zine-style notebook for notes, rabbit holes, and connected thoughts." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23fff2b8' stroke='%231f1d1a' stroke-width='4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-size='28' font-weight='700' fill='%231f1d1a'%3E42%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Top Zine Masthead -->
+  <header class="masthead">
+    <div class="masthead-left">
+      <button type="button" class="stamp-42" id="brandBadge" title="Click for a fact about 42">
+        <span class="stamp-42-num">42</span>
+      </button>
+      <div class="masthead-titles">
+        <h1 class="masthead-quip" id="brandQuip">notes &amp; connected thoughts</h1>
+      </div>
+    </div>
+
+    <div class="search-wrap" role="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="dig through your notes… ( / )"
+        aria-label="Search notes"
+        autocomplete="off"
+      />
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+
+    <div class="masthead-actions">
+      <button type="button" class="icon-btn" id="randomNoteBtn" title="Open a random note ( r )" aria-label="Open a random note">
+        <span aria-hidden="true">🎲</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="themeToggleBtn" title="Switch theme" aria-label="Toggle theme">
+        <span id="themeIcon" aria-hidden="true">🌙</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="pocketMenuBtn" popovertarget="pocketMenu" title="Menu" aria-label="Open menu">
+        <span aria-hidden="true">⋯</span>
+      </button>
+
+      <div id="pocketMenu" class="pocket-menu" popover>
+        <button type="button" class="pocket-item" id="exportAllJsonBtn">
+          <span>📦</span> Backup all notes (.json)
+        </button>
+        <label class="pocket-item pocket-file-label">
+          <span>📥</span> Import backup (.json)
+          <input type="file" id="importJsonInput" accept="application/json" hidden />
+        </label>
+        <button type="button" class="pocket-item" id="shortcutsBtn">
+          <span>⌨️</span> Keyboard shortcuts
+        </button>
+        <hr class="pocket-sep" />
+        <button type="button" class="pocket-item pocket-danger" id="resetLocalBtn">
+          <span>↺</span> Reset local edits
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Quick Capture Composer -->
+    <section class="composer-wrap" aria-label="Quick capture">
+      <div class="composer" id="composer" data-expanded="false" data-color="cream">
+        <div class="composer-compact" id="composerCompact">
+          <input
+            type="text"
+            id="composerQuickInput"
+            class="composer-quick-input"
+            placeholder="scribble a thought, link, or rabbit hole…  (press N)"
+            aria-label="Start a new note"
+          />
+          <button type="button" class="btn-stamp" id="composerOpenFullBtn">
+            + note
+          </button>
+        </div>
+
+        <form class="composer-full" id="composerForm" hidden>
+          <input
+            type="text"
+            id="composerTitle"
+            class="composer-title"
+            placeholder="Give it a title…"
+            aria-label="Note title"
+          />
+          <textarea
+            id="composerBody"
+            class="composer-body"
+            rows="4"
+            placeholder="Write in markdown… use [[jepa]] to link another note."
+            aria-label="Note content in markdown"
+          ></textarea>
+          <div class="composer-meta-row">
+            <input
+              type="text"
+              id="composerTags"
+              class="meta-input"
+              placeholder="tags: ai, curiosity, physics"
+              aria-label="Comma-separated tags"
+            />
+            <input
+              type="url"
+              id="composerSource"
+              class="meta-input"
+              placeholder="source url (optional)"
+              aria-label="Source URL"
+            />
+          </div>
+          <div class="composer-toolbar">
+            <div class="toolbar-group">
+              <div class="swatch-row" id="composerSwatches" role="radiogroup" aria-label="Paper color"></div>
+              <select id="composerStamp" class="stamp-select" aria-label="Curiosity stamp"></select>
+            </div>
+            <div class="toolbar-group">
+              <label class="pin-toggle">
+                <input type="checkbox" id="composerPin" />
+                <span>📌 tape it up</span>
+              </label>
+              <button type="button" class="btn-ghost" id="composerCancelBtn">cancel</button>
+              <button type="submit" class="btn-primary">save note ↵</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- View Switcher & Tag Ribbon -->
+    <section class="controls-bar" aria-label="Views and filters">
+      <div class="view-tabs" role="tablist" aria-label="Layout view">
+        <button type="button" role="tab" class="view-tab" id="tabBoard" data-view="board" aria-selected="true">
+          <span aria-hidden="true">▤</span> Board
+        </button>
+        <button type="button" role="tab" class="view-tab" id="tabIndex" data-view="index" aria-selected="false">
+          <span aria-hidden="true">☰</span> Index
+        </button>
+        <button type="button" role="tab" class="view-tab" id="tabGraph" data-view="graph" aria-selected="false">
+          <span aria-hidden="true">✳</span> Constellation
+        </button>
+      </div>
+
+      <div class="filter-meta">
+        <span class="note-counter" id="noteCounter">1 note</span>
+        <button type="button" class="btn-ghost btn-sm" id="clearFiltersBtn" hidden>clear filters ×</button>
+      </div>
+    </section>
+
+    <section class="ribbon" aria-label="Tags and stamps">
+      <div class="tag-ribbon" id="tagRibbon"></div>
+      <div class="stamp-ribbon" id="stampRibbon"></div>
+    </section>
+
+    <!-- Offline / Source Notice (shown only when needed) -->
+    <div class="status-banner" id="statusBanner" hidden></div>
+
+    <!-- BOARD VIEW -->
+    <section id="boardView" class="board-view" aria-label="Notes board">
+      <div class="board-section" id="pinnedSection" hidden>
+        <h2 class="section-heading">
+          <span class="section-tape" aria-hidden="true"></span>
+          pinned
+        </h2>
+        <div class="masonry-grid" id="pinnedGrid"></div>
+      </div>
+
+      <div class="board-section" id="notesSection">
+        <h2 class="section-heading" id="othersHeading" hidden>notes</h2>
+        <div class="masonry-grid" id="notesGrid"></div>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-doodle" aria-hidden="true">?</div>
+        <h3 class="empty-title">nothing here yet…</h3>
+        <p class="empty-copy" id="emptyCopy">No notes match that search. Maybe it's a sign to start a new rabbit hole?</p>
+        <button type="button" class="btn-primary" id="emptyNewBtn">scribble a note</button>
+      </div>
+    </section>
+
+    <!-- INDEX VIEW -->
+    <section id="indexView" class="index-view" aria-label="Notes index" hidden>
+      <div class="index-list" id="indexList"></div>
+    </section>
+
+    <!-- CONSTELLATION GRAPH VIEW -->
+    <section id="graphView" class="graph-view" aria-label="Connected thoughts constellation" hidden>
+      <div class="graph-toolbar">
+        <p class="graph-hint">
+          drag nodes around • click a <strong>note</strong> to open • click a <strong>#tag</strong> to filter
+        </p>
+        <div class="graph-actions">
+          <span class="graph-legend">
+            <span class="legend-dot legend-note"></span> note
+            <span class="legend-dot legend-tag"></span> tag satellite
+            <span class="legend-line"></span> link
+          </span>
+          <button type="button" class="btn-ghost btn-sm" id="graphRelayoutBtn">re-shake ↻</button>
+        </div>
+      </div>
+      <div class="graph-stage" id="graphStage">
+        <canvas id="graphCanvas" aria-label="Interactive graph connecting notes by shared tags and wiki-links"></canvas>
+        <div class="graph-tooltip" id="graphTooltip" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><span class="footer-brand">42</span> — notes stored in <code>notes/*.md</code></p>
+  </footer>
+
+  <!-- NOTE READER / EDITOR MODAL -->
+  <dialog id="noteDialog" class="note-dialog" closedby="any" aria-labelledby="dialogHeading">
+    <div class="dialog-paper" id="dialogPaper" data-color="cream">
+      <div class="dialog-header">
+        <div class="dialog-header-left">
+          <span class="dialog-origin-badge" id="dialogOriginBadge">repo note</span>
+          <button type="button" class="dialog-stamp-btn" id="dialogStampBadge" title="Cycle curiosity stamp"></button>
+        </div>
+        <div class="dialog-mode-tabs" role="tablist" aria-label="Note mode">
+          <button type="button" role="tab" class="mode-tab" id="modeReadBtn" aria-selected="true">Read</button>
+          <button type="button" role="tab" class="mode-tab" id="modeEditBtn" aria-selected="false">Edit</button>
+        </div>
+        <button type="button" class="dialog-close" id="dialogCloseBtn" aria-label="Close note">✕</button>
+      </div>
+
+      <!-- Read Mode -->
+      <div class="dialog-body-read" id="dialogReadPane">
+        <h1 class="dialog-title" id="dialogHeading"></h1>
+        <div class="dialog-meta-line" id="dialogMetaLine"></div>
+        <article class="markdown-body" id="dialogMarkdown"></article>
+        <div class="dialog-source" id="dialogSource" hidden></div>
+        <div class="dialog-connections" id="dialogConnections" hidden></div>
+      </div>
+
+      <!-- Edit Mode -->
+      <form class="dialog-body-edit" id="dialogEditForm" hidden>
+        <label class="field-label" for="editTitle">Title</label>
+        <input type="text" id="editTitle" class="composer-title" required />
+
+        <label class="field-label" for="editBody">Markdown body <span class="field-hint">use [[note-id]] to connect notes</span></label>
+        <textarea id="editBody" class="composer-body edit-textarea" rows="12"></textarea>
+
+        <div class="composer-meta-row">
+          <div>
+            <label class="field-label" for="editTags">Tags (comma-separated)</label>
+            <input type="text" id="editTags" class="meta-input" />
+          </div>
+          <div>
+            <label class="field-label" for="editSource">Source URL</label>
+            <input type="url" id="editSource" class="meta-input" />
+          </div>
+        </div>
+
+        <div class="edit-save-row">
+          <span class="save-hint" id="editSaveHint">auto-exports cleanly to <code>notes/*.md</code></span>
+          <div class="toolbar-group">
+            <button type="button" class="btn-ghost" id="editCancelBtn">cancel</button>
+            <button type="submit" class="btn-primary">save changes</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Dialog Action Footer -->
+      <div class="dialog-footer">
+        <div class="dialog-footer-left">
+          <button type="button" class="tool-btn" id="dialogPinBtn" title="Pin / unpin note">
+            <span aria-hidden="true">📌</span> <span id="dialogPinLabel">Pin</span>
+          </button>
+          <div class="swatch-row swatch-row-sm" id="dialogSwatches" role="radiogroup" aria-label="Note paper color"></div>
+        </div>
+        <div class="dialog-footer-right">
+          <button type="button" class="tool-btn" id="dialogExportBtn" title="Download as Markdown (.md)">
+            <span aria-hidden="true">↓</span> .md
+          </button>
+          <button type="button" class="tool-btn" id="dialogDuplicateBtn" title="Duplicate note">
+            <span aria-hidden="true">⧉</span> copy
+          </button>
+          <button type="button" class="tool-btn tool-danger" id="dialogDeleteBtn" title="Delete note">
+            <span aria-hidden="true">🗑</span> <span id="dialogDeleteLabel">delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- KEYBOARD SHORTCUTS DIALOG -->
+  <dialog id="shortcutsDialog" class="mini-dialog" closedby="any" aria-labelledby="shortcutsTitle">
+    <div class="mini-dialog-inner">
+      <div class="mini-dialog-header">
+        <h1 id="shortcutsTitle">keyboard shortcuts</h1>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" aria-label="Close shortcuts" autofocus>✕</button>
+        </form>
+      </div>
+      <dl class="shortcut-list">
+        <div><dt><kbd>/</kbd></dt><dd>Focus search bar</dd></div>
+        <div><dt><kbd>n</kbd></dt><dd>Quick-capture a new note</dd></div>
+        <div><dt><kbd>r</kbd></dt><dd>Open a random note</dd></div>
+        <div><dt><kbd>g</kbd></dt><dd>Toggle Constellation graph view</dd></div>
+        <div><dt><kbd>b</kbd></dt><dd>Jump back to Board view</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Close note or popover</dd></div>
+        <div><dt><kbd>42</kbd></dt><dd>Try typing it in search…</dd></div>
+      </dl>
+    </div>
+  </dialog>
+
+  <!-- Toast Stack -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
